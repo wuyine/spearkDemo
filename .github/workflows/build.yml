@@ -19,11 +19,29 @@ jobs:
         node-version: 16
         cache: 'npm'
 
-    - name: Install dependencies
-      run: npm install
+    - name: Install build tools
+      run: |
+        choco install visualstudio2019-workload-vctools
+        npm config set msvs_version 2019
+
+    - name: Install dependencies with native build
+      run: npm install --build-from-source
 
     - name: Build project
       run: npm run build || echo "No build script defined"
 
     - name: Test installation
       run: node -e "require('speaker'); require('wav'); console.log('Libraries loaded successfully')"
+
+    - name: Package dependencies
+      run: |
+        mkdir -p dist
+        cp package.json dist/
+        cp index.js dist/
+        cp -r node_modules dist/
+
+    - name: Create artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: speaker-demo-windows
+        path: dist/
