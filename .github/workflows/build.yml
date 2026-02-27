@@ -1,4 +1,4 @@
-name: Build Windows Native Modules
+name: Build Windows Native Module
 
 on:
   push:
@@ -33,34 +33,17 @@ jobs:
     - name: Install dependencies with native build
       run: npm install --build-from-source
 
+    - name: Build native module
+      run: npm run build
+
     - name: Test installation
       run: node -e "require('speaker'); require('wav'); console.log('Libraries loaded successfully')"
 
-    - name: Package native modules
+    - name: Create package archive
       run: |
+        npm pack
         mkdir -p dist
-        cp package.json dist/
-        cp index.js dist/
-        # 复制 node_modules 中的原生模块
-        mkdir -p dist/node_modules
-        # 复制 speaker 模块及其依赖
-        if (Test-Path "node_modules/speaker") {
-          New-Item -ItemType Directory -Path "dist/node_modules/speaker" -Force
-          Copy-Item -Path "node_modules/speaker/*" -Destination "dist/node_modules/speaker/" -Recurse
-        }
-        # 复制 wav 模块
-        if (Test-Path "node_modules/wav") {
-          New-Item -ItemType Directory -Path "dist/node_modules/wav" -Force
-          Copy-Item -Path "node_modules/wav/*" -Destination "dist/node_modules/wav/" -Recurse
-        }
-        # 复制其他必要的依赖
-        $deps = @("bindings", "nan")
-        foreach ($dep in $deps) {
-          if (Test-Path "node_modules/$dep") {
-            New-Item -ItemType Directory -Path "dist/node_modules/$dep" -Force
-            Copy-Item -Path "node_modules/$dep/*" -Destination "dist/node_modules/$dep/" -Recurse
-          }
-        }
+        Move-Item -Path "speaker-demo-1.0.0.tgz" -Destination "dist/speaker-demo-windows.tgz"
 
     - name: Create artifact
       uses: actions/upload-artifact@v4
