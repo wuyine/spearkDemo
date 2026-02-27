@@ -19,11 +19,16 @@ jobs:
         node-version: 16
         cache: 'npm'
 
+    - name: Set up Python 3.9
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.9'
+
     - name: Install build tools
       run: |
         choco install visualstudio2019-workload-vctools
         npm config set msvs_version 2019
-        npm config set python python3
+        npm config set python "${env:PYTHON39_HOME}\python.exe"
 
     - name: Install dependencies with native build
       run: npm install --build-from-source
