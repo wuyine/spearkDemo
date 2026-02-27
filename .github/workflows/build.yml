@@ -1,4 +1,4 @@
-name: Build on Windows
+name: Build Windows Native Modules
 
 on:
   push:
@@ -23,25 +23,42 @@ jobs:
       run: |
         choco install visualstudio2019-workload-vctools
         npm config set msvs_version 2019
+        npm config set python python3
 
     - name: Install dependencies with native build
       run: npm install --build-from-source
 
-    - name: Build project
-      run: npm run build || echo "No build script defined"
-
     - name: Test installation
       run: node -e "require('speaker'); require('wav'); console.log('Libraries loaded successfully')"
 
-    - name: Package dependencies
+    - name: Package native modules
       run: |
         mkdir -p dist
         cp package.json dist/
         cp index.js dist/
-        cp -r node_modules dist/
+        # 复制 node_modules 中的原生模块
+        mkdir -p dist/node_modules
+        # 复制 speaker 模块及其依赖
+        if (Test-Path "node_modules/speaker") {
+          New-Item -ItemType Directory -Path "dist/node_modules/speaker" -Force
+          Copy-Item -Path "node_modules/speaker/*" -Destination "dist/node_modules/speaker/" -Recurse
+        }
+        # 复制 wav 模块
+        if (Test-Path "node_modules/wav") {
+          New-Item -ItemType Directory -Path "dist/node_modules/wav" -Force
+          Copy-Item -Path "node_modules/wav/*" -Destination "dist/node_modules/wav/" -Recurse
+        }
+        # 复制其他必要的依赖
+        $deps = @("bindings", "nan")
+        foreach ($dep in $deps) {
+          if (Test-Path "node_modules/$dep") {
+            New-Item -ItemType Directory -Path "dist/node_modules/$dep" -Force
+            Copy-Item -Path "node_modules/$dep/*" -Destination "dist/node_modules/$dep/" -Recurse
+          }
+        }
 
     - name: Create artifact
       uses: actions/upload-artifact@v3
       with:
-        name: speaker-demo-windows
+        name: speaker-demo-windows-native
         path: dist/
