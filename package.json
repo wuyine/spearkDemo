@@ -1,0 +1,1 @@
+{"name":"speaker-demo","version":"1.0.0","description":"Demo project for building node-speaker and node-wav on Windows","main":"index.js","scripts":{"test":"echo \"Error: no test specified\" && exit 1"},"dependencies":{"speaker":"^0.5.4","wav":"^1.0.2"}}
